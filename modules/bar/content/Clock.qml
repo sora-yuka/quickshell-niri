@@ -21,17 +21,16 @@ Item {
         anchors.centerIn: parent
         spacing: 10
 
-        Text {
+        RollText {
             color: Theme.text
             text: Qt.formatDateTime(clock.date, root.timeFormat)
             font { pixelSize: Theme.fontSize; family: Theme.fontFamily; weight: 600; }
         }
 
-        Text {
+        RollText {
             color: Theme.textDim
             text: Qt.formatDateTime(clock.date, root.dateFormat)
             font { pixelSize: Theme.fontSize; family: Theme.fontFamily; weight: 500; }
         }
     }
-
 }

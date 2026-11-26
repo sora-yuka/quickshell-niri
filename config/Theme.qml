@@ -7,59 +7,115 @@ Singleton {
     id: root
 
     // =========================================================================
-    // 1. COLORS
+    // 1. PALETTE  (two base colors, everything else is derived from them)
     // =========================================================================
 
-    // Core Surface and Text
-    readonly property color bg: "#080808"
-    readonly property color text: "#f5f5f5"
-    readonly property color textDim: "#a4a4a4"
-    readonly property color cardColor: "#6d191919"
+    readonly property color ink:  "#121212"   // dark items / surfaces
+    readonly property color snow: "#fafafa"   // light items / accents
 
-    // Interactive States and Accents
-    readonly property color searchBorderColor: "#33ffffff"
-    readonly property color highlight: "#33ffffff"
-    readonly property color badge: "#33ffffff"
-    readonly property color selection: "#66ffffff"
-
-    // Workspace Indicator Colors
-    readonly property color dot: "#fff"
+    // Light at different strengths (used for dim text, borders, tracks...)
+    readonly property color snowStrong: "#b3fafafa"   // 70%
+    readonly property color snowDim:    "#99fafafa"   // 60%
+    readonly property color snowSoft:   "#66fafafa"   // 40%
+    readonly property color snowFaint:  "#33fafafa"   // 20%
+    readonly property color snowGhost:  "#1afafafa"   // 10%
 
     // =========================================================================
-    // 2. TYPOGRAPHY
+    // 2. SURFACES AND TEXT
     // =========================================================================
 
-    // Font Family
-    readonly property string fontFamily: "Inter"
+    readonly property color bg:        ink
+    readonly property color cardColor: "#6d121212"    // ink at ~43% alpha
 
-    // Font Sizes
-    readonly property int fontSize: 14
+    readonly property color text:      snow
+    readonly property color textDim:   snowDim
+
+    // Interactive states (launcher)
+    readonly property color searchBorderColor: snowFaint
+    readonly property color highlight:         snowFaint
+    readonly property color badge:             snowFaint
+    readonly property color selection:         snowSoft
+
+    // =========================================================================
+    // 3. CENTER PILL  (clock <-> workspaces <-> language swap)
+    // =========================================================================
+
+    readonly property int swapHoldMs:   1000    // how long an indicator replaces the clock
+    readonly property int swapMs:       240    // cross-fade between clock / workspaces / language
+    readonly property int pillWidthMs:  300    // pill resizing animation
+    readonly property int pillPadding:  34     // horizontal padding inside the pill
+    readonly property int rollMs:       260    // rolling text animation (clock, language, title)
+    readonly property int rollOffset:   10     // px the text travels while rolling
+
+    // Workspace indicator (glowing dots)
+    readonly property color wsActive:   snow
+    readonly property color wsGlow:     snow
+    readonly property color wsOccupied: snowStrong
+    readonly property color wsEmpty:    "#40fafafa"
+
+    readonly property int wsDotSize:   3       // active glowing dot
+    readonly property int wsDotIdle:   4       // other workspaces
+    readonly property int wsSlotWidth: 20      // distance between workspaces
+    readonly property int wsLeadMs:    110     // leading edge of the moving dot
+    readonly property int wsTrailMs:   260     // trailing edge (stretch effect)
+
+    readonly property int  wsGlowBlur:     16
+    readonly property real wsGlowStrength: 1.0
+
+    // =========================================================================
+    // 4. MEDIA PILL  (album art + title + sound wave)
+    // =========================================================================
+
+    readonly property int mediaHeight:   36
+    readonly property int mediaGap:      -10    // space between media pill and center pill
+    readonly property int mediaTitleMax: 170
+
+    readonly property color waveColor:    snow
+    readonly property int   waveBarWidth: 3
+    readonly property int   waveBarGap:   3
+    readonly property int   waveMaxHeight: 14
+    readonly property int   mediaFadeMs:  250
+
+    // =========================================================================
+    // 5. VOLUME / BRIGHTNESS OSD
+    // =========================================================================
+
+    readonly property int osdHeight:       1
+    readonly property int osdCapsuleWidth: 230
+    readonly property int osdTrackHeight:  6
+    readonly property int osdBottomMargin: 90
+    readonly property int osdHoldMs:       1500
+    readonly property int osdFadeMs:       220
+
+    // =========================================================================
+    // 6. TYPOGRAPHY
+    // =========================================================================
+
+    readonly property string fontFamily: "SF Pro Display"
+
+    readonly property int fontSize:       14
     readonly property int searchFontSize: 15
     readonly property int resultFontSize: 15
-    readonly property int badgeFontSize: 13
+    readonly property int badgeFontSize:  13
 
     // =========================================================================
-    // 3. LAYOUT, SIZING AND SPACING
+    // 7. LAYOUT, SIZING AND SPACING
     // =========================================================================
 
-    // Workspace Indicator Dimensions
-    readonly property int wsSize: 12
-    readonly property int wsSpacing: 6
-
-    // Bar Dimensions
+    // Bar
     readonly property int barHeight: 36
     readonly property int barRadius: 16
 
-    // Launcher Container and Placement
-    readonly property int searchWidth: 600
+    // Launcher container and placement
+    readonly property int searchWidth:  600
     readonly property int searchRadius: 8
-    readonly property int cardPadding: 4
-    readonly property int topMargin: 200
+    readonly property int cardPadding:  4
+    readonly property int topMargin:    200
 
-    // Launcher Rows and Icons
-    readonly property int rowHeight: 48
-    readonly property int rowRadius: 6
+    // Launcher rows and icons
+    readonly property int rowHeight:  48
+    readonly property int rowRadius:  6
     readonly property int rowPadding: 8
     readonly property int rowSpacing: 14
-    readonly property int iconSize: 32
+    readonly property int iconSize:   32
 }

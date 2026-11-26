@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.modules.bar
 import qs.modules.launcher
+import qs.modules.osd
 
 ShellRoot {
     id: root
@@ -23,4 +24,5 @@ ShellRoot {
     }
 
     Bar {}
+    Osd {}
 }

@@ -1,85 +1,132 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
-import Quickshell.Io
 import qs.config
+import qs.services
 
-Row {
+// Glowing dots. The active one is a bright disc with a soft halo that slides
+// (and stretches) to the next workspace.
+Item {
     id: root
-    spacing: Theme.wsSpacing
 
-    property int minCount: 2
-    property var workspaces: []
+    implicitWidth: Niri.wsCount * Theme.wsSlotWidth
+    implicitHeight: Theme.wsDotSize
 
-    // Always 5 dots for workspace indicator.
-    // Grows if you go past 5
-    readonly property int count: {
-        let m = minCount
-        for (const w of workspaces)
-            if (w.idx > minCount) m = w.idx
-        return m
-    }
+    // Idle dots
+    Repeater {
+        model: Niri.wsCount
 
-    Process {
-        id: query
-        command: ["niri", "msg", "--json", "workspaces"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const all = JSON.parse(text)
-                    const focused = all.find(w => w.is_focused)
-                    const output = focused ? focused.output : (all.length ? all[0].output : "")
-                    root.workspaces = all.filter(w => w.output == output)
-                } catch (e) {
-                    console.warn("Workspaces: failed to parse niri output", e)
-                }
+        Item {
+            id: slot
+            required property int index
+            readonly property int wsIdx: index + 1
+            readonly property var ws: Niri.workspaces.find(w => w.idx === wsIdx)
+            readonly property bool active: wsIdx === Niri.activeIdx
+            readonly property bool occupied: ws !== undefined
+                && ws.active_window_id !== null && ws.active_window_id !== undefined
+
+            x: index * Theme.wsSlotWidth
+            width: Theme.wsSlotWidth
+            height: Theme.wsDotSize
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: Theme.wsDotIdle
+                height: Theme.wsDotIdle
+                radius: width / 2
+                color: slot.occupied ? Theme.wsOccupied : Theme.wsEmpty
+                opacity: slot.active ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: 150 } }
+                Behavior on color   { ColorAnimation  { duration: 150 } }
+            }
+
+            MouseArea {
+                anchors { fill: parent; topMargin: -10; bottomMargin: -10; }
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Niri.focusWorkspace(slot.wsIdx)
             }
         }
     }
 
-    Process {
-        id: events
-        running: true
-        command: ["niri", "msg", "--json", "event-stream"]
-        stdout: SplitParser { onRead: debounce.restart() }
-    }
+    // Moving dot. Left and right edges animate separately: the leading edge
+    // goes first, the trailing edge follows, so it stretches while travelling.
+    Item {
+        id: thumb
 
-    Timer {
-        id: debounce
-        interval: 50
-        onTriggered: query.running = true
-    }
+        property real l: 0
+        property real r: 0
+        property int lDur: Theme.wsTrailMs
+        property int rDur: Theme.wsTrailMs
+        property bool animate: false
 
-    Component.onCompleted: query.running = true
+        x: l
+        width: Math.max(r - l, Theme.wsDotSize)
+        height: Theme.wsDotSize
+        opacity: Niri.activeIdx > 0 ? 1 : 0
 
-    Repeater {
-        model: root.count
+        Behavior on l { enabled: thumb.animate; NumberAnimation { duration: thumb.lDur; easing.type: Easing.OutCubic } }
+        Behavior on r { enabled: thumb.animate; NumberAnimation { duration: thumb.rDur; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 150 } }
 
+        function sync() {
+            if (Niri.activeIdx < 1) return
+            const nl = (Niri.activeIdx - 1) * Theme.wsSlotWidth
+                + (Theme.wsSlotWidth - Theme.wsDotSize) / 2
+            const nr = nl + Theme.wsDotSize
+
+            if (nl > l) { rDur = Theme.wsLeadMs; lDur = Theme.wsTrailMs }   // moving right
+            else        { lDur = Theme.wsLeadMs; rDur = Theme.wsTrailMs }   // moving left
+
+            l = nl
+            r = nr
+        }
+
+        Connections {
+            target: Niri
+            function onActiveIdxChanged() { thumb.sync() }
+            function onWsCountChanged() { thumb.sync() }
+        }
+
+        Component.onCompleted: { sync(); animate = true }
+
+        // Hidden, slightly bigger copy that feeds the glow
         Rectangle {
-            id: dot
-            required property int index
-            readonly property int wsIdx: index + 1
-            readonly property var ws: root.workspaces.find(w => w.idx === wsIdx)
-            readonly property bool active: ws !== undefined && ws.is_active
-            readonly property bool occupied: ws !== undefined
-                && ws.active_window_id !== null && ws.active_window_id !== undefined
-
-            implicitHeight: Theme.wsSize
-            implicitWidth: active ? Theme.wsSize * 2 : Theme.wsSize
-            border { color: Theme.dotBorder; width: 2; }
-
+            id: glowSrc
+            anchors.centerIn: parent
+            width: parent.width + 4
+            height: Theme.wsDotSize + 4
             radius: height / 2
-                color: dot.active ? Theme.dotBorder : Theme.dotInner
+            color: Theme.wsGlow
+            visible: false
+        }
 
-            Behavior on color { ColorAnimation { duration: 100; } }
-            Behavior on implicitWidth { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
+        // Wide soft halo
+        MultiEffect {
+            anchors.fill: glowSrc
+            source: glowSrc
+            z: -2
+            blurEnabled: true
+            blurMax: Theme.wsGlowBlur
+            blur: 1.0
+            opacity: Theme.wsGlowStrength
+        }
 
-            MouseArea {
-                anchors { fill: parent; margins: -3; }
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Quickshell.execDetached(
-                    ["niri", "msg", "action", "focus-workspace", String(dot.wsIdx)]
-                )
-            }
+        // Tight halo
+        MultiEffect {
+            anchors.fill: glowSrc
+            source: glowSrc
+            z: -1
+            blurEnabled: true
+            blurMax: Math.round(Theme.wsGlowBlur / 2)
+            blur: 1.0
+            opacity: Theme.wsGlowStrength
+        }
+
+        // Bright core
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: Theme.wsActive
         }
     }
 }

@@ -19,14 +19,6 @@ PanelWindow {
         id: container
         anchors.fill: parent
 
-        Workspaces {
-            anchors {
-                left: parent.left;
-                leftMargin: 20;
-                verticalCenter: parent.verticalCenter
-            }
-        }
-
         Rectangle {
             id: pill
             anchors {
@@ -36,15 +28,17 @@ PanelWindow {
             }
             color: Theme.bg
             radius: Theme.barRadius
-            width: clock.implicitWidth + 80
+            width: stage.contentWidth + Theme.pillPadding * 2
             height: Theme.barHeight + Theme.barRadius
 
-            Clock {
-                id: clock
-                anchors {
-                    centerIn: parent;
-                    verticalCenterOffset: Theme.barRadius / 2;
-                }
+            // The pill morphs to fit whatever it currently shows
+            Behavior on width { NumberAnimation { duration: Theme.pillWidthMs; easing.type: Easing.OutCubic } }
+
+            CenterStage {
+                id: stage
+                width: parent.width
+                height: Theme.barHeight
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; }
             }
         }
 
@@ -61,11 +55,11 @@ PanelWindow {
             anchors { left: pill.right; top: parent.top; }
         }
 
-        LayoutIndicator {
+        MediaPill {
             anchors {
-                right: parent.right
-                rightMargin: 20
-                verticalCenter: parent.verticalCenter
+                right: pill.left;
+                rightMargin: Theme.barRadius + Theme.mediaGap;
+                verticalCenter: parent.verticalCenter;
             }
         }
     }

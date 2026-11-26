@@ -68,13 +68,13 @@ Singleton {
 
     readonly property int mediaHeight:   36
     readonly property int mediaGap:      -10    // space between media pill and center pill
-    readonly property int mediaTitleMax: 170
+    readonly property int mediaTitleMax: 70
 
-    readonly property color waveColor:    snow
-    readonly property int   waveBarWidth: 3
-    readonly property int   waveBarGap:   3
-    readonly property int   waveMaxHeight: 14
-    readonly property int   mediaFadeMs:  250
+    readonly property color waveColor:     snow
+    readonly property int   waveBarWidth:  2
+    readonly property int   waveBarGap:    3
+    readonly property int   waveMaxHeight: 12
+    readonly property int   mediaFadeMs:   250
 
     // =========================================================================
     // 5. VOLUME / BRIGHTNESS OSD

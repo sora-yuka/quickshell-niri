@@ -49,7 +49,7 @@ Item {
                     color: "white"
                     font {
                         bold: true;
-                        family: Theme.fontFamily;
+                        family: Theme.font;
                         pixelSize: Theme.badgeFontSize;
                     }
                 }
@@ -60,7 +60,7 @@ Item {
             text: row.modelData.label
             color: Theme.text
             elide: Text.ElideRight
-            font { family: Theme.fontFamily; pixelSize: Theme.resultFontSize; }
+            font { family: Theme.font; pixelSize: Theme.resultFontSize; }
             Layout.fillWidth: true
         }
     }

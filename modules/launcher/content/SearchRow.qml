@@ -59,8 +59,8 @@ Item {
                 id: input
                 anchors.fill: parent
                 color: Theme.text
-                selectionColor: Theme.selection
-                font { family: Theme.fontFamily; pixelSize: Theme.searchFontSize; }
+                selectionColor: Theme.highlight
+                font { family: Theme.font; pixelSize: Theme.searchFontSize + 2; weight: 500 }
                 verticalAlignment: TextInput.AlignVCenter
                 focus: true
 

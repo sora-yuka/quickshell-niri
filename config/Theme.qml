@@ -2,18 +2,17 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-
 Singleton {
     id: root
 
     // =========================================================================
-    // 1. PALETTE  (two base colors, everything else is derived from them)
+    // 1. PALETTE (raw colors, never used directly by components)
     // =========================================================================
 
-    readonly property color ink:  "#121212"   // dark items / surfaces
-    readonly property color snow: "#fafafa"   // light items / accents
+    readonly property color ink:  "#121212"
+    readonly property color snow: "#fafafa"
 
-    // Light at different strengths (used for dim text, borders, tracks...)
+    // Snow at different strengths
     readonly property color snowStrong: "#b3fafafa"   // 70%
     readonly property color snowDim:    "#99fafafa"   // 60%
     readonly property color snowSoft:   "#66fafafa"   // 40%
@@ -21,101 +20,116 @@ Singleton {
     readonly property color snowGhost:  "#1afafafa"   // 10%
 
     // =========================================================================
-    // 2. SURFACES AND TEXT
+    // 2. SEMANTIC COLORS (what components actually use)
     // =========================================================================
 
-    readonly property color bg:        ink
-    readonly property color cardColor: "#6d121212"    // ink at ~43% alpha
+    // Surfaces
+    readonly property color background:     ink
+    readonly property color cardBackground: "#6d121212"
 
-    readonly property color text:      snow
-    readonly property color textDim:   snowDim
+    // Text
+    readonly property color text:    snow
+    readonly property color textDim: snowDim
 
-    // Interactive states (launcher)
-    readonly property color searchBorderColor: snowFaint
-    readonly property color highlight:         snowFaint
-    readonly property color badge:             snowFaint
-    readonly property color selection:         snowSoft
-
-    // =========================================================================
-    // 3. CENTER PILL  (clock <-> workspaces <-> language swap)
-    // =========================================================================
-
-    readonly property int swapHoldMs:   1000    // how long an indicator replaces the clock
-    readonly property int swapMs:       240    // cross-fade between clock / workspaces / language
-    readonly property int pillWidthMs:  300    // pill resizing animation
-    readonly property int pillPadding:  34     // horizontal padding inside the pill
-    readonly property int rollMs:       260    // rolling text animation (clock, language, title)
-    readonly property int rollOffset:   10     // px the text travels while rolling
-
-    // Workspace indicator (glowing dots)
-    readonly property color wsActive:   snow
-    readonly property color wsGlow:     snow
-    readonly property color wsOccupied: snowStrong
-    readonly property color wsEmpty:    "#40fafafa"
-
-    readonly property int wsDotSize:   3       // active glowing dot
-    readonly property int wsDotIdle:   4       // other workspaces
-    readonly property int wsSlotWidth: 20      // distance between workspaces
-    readonly property int wsLeadMs:    110     // leading edge of the moving dot
-    readonly property int wsTrailMs:   260     // trailing edge (stretch effect)
-
-    readonly property int  wsGlowBlur:     16
-    readonly property real wsGlowStrength: 1.0
+    // Subtle overlays: borders, hover/selection highlights, chips
+    readonly property color border:    snowFaint
+    readonly property color highlight: snowFaint
+    readonly property color badge:     snowFaint
 
     // =========================================================================
-    // 4. MEDIA PILL  (album art + title + sound wave)
+    // 3. TYPOGRAPHY
     // =========================================================================
 
-    readonly property int mediaHeight:   36
-    readonly property int mediaGap:      -10    // space between media pill and center pill
-    readonly property int mediaTitleMax: 70
-
-    readonly property color waveColor:     snow
-    readonly property int   waveBarWidth:  2
-    readonly property int   waveBarGap:    3
-    readonly property int   waveMaxHeight: 12
-    readonly property int   mediaFadeMs:   250
-
-    // =========================================================================
-    // 5. VOLUME / BRIGHTNESS OSD
-    // =========================================================================
-
-    readonly property int osdHeight:       1
-    readonly property int osdCapsuleWidth: 230
-    readonly property int osdTrackHeight:  6
-    readonly property int osdBottomMargin: 90
-    readonly property int osdHoldMs:       1500
-    readonly property int osdFadeMs:       220
-
-    // =========================================================================
-    // 6. TYPOGRAPHY
-    // =========================================================================
-
-    readonly property string fontFamily: "SF Pro Display"
+    readonly property string font:     "SF Compact Display"
+    readonly property string iconFont: "JetBrainsMono NFP"
 
     readonly property int fontSize:       14
-    readonly property int searchFontSize: 15
-    readonly property int resultFontSize: 15
+    readonly property int searchFontSize: 16
+    readonly property int resultFontSize: searchFontSize
     readonly property int badgeFontSize:  13
 
     // =========================================================================
-    // 7. LAYOUT, SIZING AND SPACING
+    // 4. MOTION (shared durations, in ms)
     // =========================================================================
 
-    // Bar
-    readonly property int barHeight: 36
-    readonly property int barRadius: 16
+    readonly property int fadeMs:   150    // opacity cross-fades
+    readonly property int resizeMs: 250    // notch width changes
+    readonly property int rollMs:   220    // rolling text
+    readonly property int holdMs:   1500   // how long an indicator replaces the clock
 
-    // Launcher container and placement
+    // =========================================================================
+    // 5. BAR
+    // =========================================================================
+
+    readonly property int barHeight:  36
+    readonly property int barRadius:  16
+    readonly property int barPadding: 30
+    readonly property int barSpacing: 10
+
+    // =========================================================================
+    // 6. LAUNCHER
+    // =========================================================================
+
     readonly property int searchWidth:  600
-    readonly property int searchRadius: 8
+    readonly property int searchRadius: 12
     readonly property int cardPadding:  4
-    readonly property int topMargin:    200
+    readonly property int topMargin:    280
 
-    // Launcher rows and icons
-    readonly property int rowHeight:  48
-    readonly property int rowRadius:  6
-    readonly property int rowPadding: 8
-    readonly property int rowSpacing: 14
-    readonly property int iconSize:   32
+    readonly property int rowHeight:  44
+    readonly property int rowPadding: 12
+    readonly property int rowSpacing: 12
+    readonly property int rowRadius:  searchRadius
+    readonly property int iconSize:   28
+
+    // =========================================================================
+    // 7. OSD (volume)
+    // =========================================================================
+
+    readonly property int   osdWidth:      250
+    readonly property color osdBackground: snowGhost
+    readonly property color osdHighlight:  snowStrong
+
+    // =========================================================================
+    // 8. MEDIA PILL
+    // =========================================================================
+
+    readonly property int mediaSize:    28
+    readonly property int mediaWave:    20
+    readonly property int mediaGap:     10
+    readonly property int mediaRadius:  6
+    readonly property int mediaTimeout: 3000
+    readonly property int mediaExtra:   (mediaSize + mediaGap) * 2
+
+    // Expanded card shown when hovering the notch
+    readonly property int mediaCardWidth: 480
+    readonly property int mediaCardHeight: 200
+    readonly property int mediaCardInset:  10
+    readonly property int mediaCardRadius: 8
+    readonly property int mediaCardPad: 20
+    readonly property int mediaCardArt: 80
+    readonly property int mediaCardTrack: 5
+    readonly property int mediaSeekStep: 5
+    readonly property int mediaCloseMs: 200
+
+    readonly property int mediaNotchWidth: mediaCardWidth + mediaCardInset * 2
+    readonly property int mediaNotchHeight: barHeight + mediaCardHeight + mediaCardInset
+
+    // =========================================================================
+    // 9. WORKSPACE DOTS
+    // =========================================================================
+
+    readonly property color wsActive:   snow
+    readonly property color wsGlow:     wsActive
+    readonly property color wsOccupied: snowStrong
+    readonly property color wsEmpty:    snowFaint
+
+    readonly property int wsDotSize:   2       // active glowing dot
+    readonly property int wsDotIdle:   4       // other workspaces
+    readonly property int wsSlotWidth: 20      // distance between workspaces
+
+    readonly property int wsLeadMs:  110       // leading edge of the moving dot
+    readonly property int wsTrailMs: 260       // trailing edge (stretch effect)
+
+    readonly property int  wsGlowBlur:     16
+    readonly property real wsGlowStrength: 1.0
 }

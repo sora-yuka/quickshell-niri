@@ -8,8 +8,8 @@ Item {
     property string timeFormat: "hh:mm"
     property string dateFormat: "ddd d"
 
-    implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
+    implicitWidth: row.implicitWidth
 
     SystemClock {
         id: clock
@@ -19,18 +19,26 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 10
+        spacing: Theme.barSpacing
 
-        RollText {
+        Text {
             color: Theme.text
             text: Qt.formatDateTime(clock.date, root.timeFormat)
-            font { pixelSize: Theme.fontSize; family: Theme.fontFamily; weight: 600; }
+            font {
+                family: Theme.font
+                pixelSize: Theme.fontSize
+                weight: 600
+            }
         }
 
-        RollText {
+        Text {
             color: Theme.textDim
             text: Qt.formatDateTime(clock.date, root.dateFormat)
-            font { pixelSize: Theme.fontSize; family: Theme.fontFamily; weight: 500; }
+            font {
+                family: Theme.font
+                pixelSize: Theme.fontSize
+                weight: 500
+            }
         }
     }
 }

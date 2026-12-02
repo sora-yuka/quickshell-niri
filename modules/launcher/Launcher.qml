@@ -48,8 +48,8 @@ Scope{
             anchors { top: parent.top; left: parent.left; right: parent.right; }
             height: col.implicitHeight + Theme.cardPadding * 2
             radius: Theme.searchRadius
-            color: Theme.cardColor
-            border { color: Theme.searchBorderColor; width: 1; }
+            color: Theme.cardBackground
+            border { color: Theme.border; width: 1; }
 
             Behavior on height {
                 NumberAnimation { duration: 140; easing.type: Easing.OutCubic; }

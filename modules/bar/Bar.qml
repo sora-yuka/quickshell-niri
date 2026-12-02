@@ -1,66 +1,25 @@
-import QtQuick
 import Quickshell
+import QtQuick
 import qs.config
-import qs.modules.bar.content
+import qs.modules.bar.clock
 
 PanelWindow {
     id: bar
 
-    anchors {
-        top: true;
-        left: true;
-        right: true;
-    }
+    required property ShellScreen modelData
+    screen: modelData
 
-    implicitHeight: Theme.barHeight
+    anchors.top: true
+    implicitWidth: Math.max(Theme.osdWidth, Theme.mediaNotchWidth) + Theme.barRadius * 2
+    implicitHeight: Theme.mediaNotchHeight
+    exclusionMode: ExclusionMode.Normal
+    exclusiveZone: Theme.barHeight
     color: "transparent"
 
-    Item {
-        id: container
+    mask: Region { item: stage.notch }
+
+    CenterStage {
+        id: stage
         anchors.fill: parent
-
-        Rectangle {
-            id: pill
-            anchors {
-                horizontalCenter: parent.horizontalCenter;
-                top: parent.top;
-                topMargin: -Theme.barRadius;
-            }
-            color: Theme.bg
-            radius: Theme.barRadius
-            width: stage.contentWidth + Theme.pillPadding * 2
-            height: Theme.barHeight + Theme.barRadius
-
-            // The pill morphs to fit whatever it currently shows
-            Behavior on width { NumberAnimation { duration: Theme.pillWidthMs; easing.type: Easing.OutCubic } }
-
-            CenterStage {
-                id: stage
-                width: parent.width
-                height: Theme.barHeight
-                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; }
-            }
-        }
-
-        Corner {
-            color: Theme.bg
-            radius: Theme.barRadius
-            anchors { right: pill.left; top: parent.top; }
-        }
-
-        Corner {
-            flip: true
-            color: Theme.bg
-            radius: Theme.barRadius
-            anchors { left: pill.right; top: parent.top; }
-        }
-
-        MediaPill {
-            anchors {
-                right: pill.left;
-                rightMargin: Theme.barRadius + Theme.mediaGap;
-                verticalCenter: parent.verticalCenter;
-            }
-        }
     }
 }

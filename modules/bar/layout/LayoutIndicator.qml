@@ -12,18 +12,18 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 10
+        spacing: Theme.barSpacing
 
         RollText {
             color: Theme.text
             text: Niri.layoutCode
-            font { pixelSize: Theme.fontSize; family: Theme.fontFamily; weight: 700; }
+            font { pixelSize: Theme.fontSize; family: Theme.font; weight: 700; }
         }
 
         RollText {
             color: Theme.textDim
             text: Niri.layoutLanguage
-            font { pixelSize: Theme.fontSize; family: Theme.fontFamily; weight: 500; }
+            font { pixelSize: Theme.fontSize; family: Theme.font; weight: 500; }
         }
     }
 

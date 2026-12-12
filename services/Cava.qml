@@ -10,7 +10,7 @@ Singleton {
 
     Process {
         running: Media.playing
-        command: ["cava", "-p", Quickshell.shellPath("config/cava.conf")]
+        command: ["cava", "-p", Quickshell.shellPath("assets/cava.conf")]
 
         stdout: SplitParser {
             onRead: data => {

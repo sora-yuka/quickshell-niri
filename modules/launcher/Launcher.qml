@@ -1,97 +1,65 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Wayland
+import qs.components
 import qs.config
-import qs.modules.launcher.content
+import qs.services
 
-Scope{
+Overlay {
     id: launcher
 
-    signal closeRequested()
+    namespace: "launcher"
+    topMargin: Theme.topMargin
+    cardWidth: Theme.searchWidth
+    cardHeight: col.implicitHeight + Theme.cardPadding * 2
+
+    Behavior on cardHeight {
+        NumberAnimation { duration: 140 * Theme.motion; easing.type: Easing.OutCubic; }
+    }
+
+    onCloseRequested: Panels.close()
 
     function runAndClose(item) {
-        Search.run(item, searchRow.text)
-        closeRequested()
+        if (!item) return
+        // Opening another panel replaces this one, so don't close afterwards.
+        if (item.kind !== "panel") Panels.close()
+        Apps.run(item, field.text)
     }
 
-    PanelWindow {
-        anchors { top: true; bottom: true; left: true; right: true; }
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "launcher-backdrop"
-        WlrLayershell.layer: WlrLayer.Top
-
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onClicked: launcher.closeRequested()
+    ColumnLayout {
+        id: col
+        anchors {
+            top: parent.top;
+            left: parent.left;
+            right: parent.right;
+            margins: Theme.cardPadding;
         }
-    }
+        spacing: 8
 
-    PanelWindow {
-        anchors.top: true
-        margins.top: Theme.topMargin
-        implicitWidth: Theme.searchWidth
-        implicitHeight: card.height
+        SearchField {
+            id: field
+            Layout.fillWidth: true
 
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "launcher"
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            onTextChanged: list.currentIndex = 0
+            onDown: list.incrementCurrentIndex()
+            onUp: list.decrementCurrentIndex()
+            onCancelled: launcher.closeRequested()
+            onAccepted: launcher.runAndClose(list.model[list.currentIndex])
+        }
 
-        BackgroundEffect.blurRegion: Region { item: card; radius: Theme.searchRadius; }
+        ListView {
+            id: list
+            Layout.fillWidth: true
+            Layout.preferredHeight: contentHeight
+            visible: count > 0
+            interactive: false
+            spacing: 4
+            model: Apps.query(field.text)
 
-        Rectangle {
-            id: card
-            anchors { top: parent.top; left: parent.left; right: parent.right; }
-            height: col.implicitHeight + Theme.cardPadding * 2
-            radius: Theme.searchRadius
-            color: Theme.cardBackground
-            border { color: Theme.border; width: 1; }
+            highlightMoveDuration: Theme.fastMs
+            highlight: Rectangle { radius: Theme.rowRadius; color: Theme.highlight; }
 
-            Behavior on height {
-                NumberAnimation { duration: 140; easing.type: Easing.OutCubic; }
-            }
-
-            ColumnLayout {
-                id: col
-                anchors {
-                    top: parent.top;
-                    left: parent.left;
-                    right: parent.right;
-                    margins: Theme.cardPadding;
-                }
-                spacing: 8
-
-                SearchRow {
-                    id: searchRow
-                    Layout.fillWidth: true
-
-                    onTextChanged: list.currentIndex = 0
-                    onDown: list.incrementCurrentIndex()
-                    onUp: list.decrementCurrentIndex()
-                    onCancelled: launcher.closeRequested()
-                    onAccepted: launcher.runAndClose(list.model[list.currentIndex])
-                }
-
-                ListView {
-                    id: list
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: contentHeight
-                    visible: count > 0
-                    interactive: false
-                    spacing: 4
-                    model: Search.build(searchRow.text)
-
-                    highlightMoveDuration: 80
-                    highlight: Rectangle { radius: Theme.rowRadius; color: Theme.highlight; }
-
-                    delegate: ResultRow{
-                        onClicked: launcher.runAndClose(modelData)
-                    }
-                }
+            delegate: ResultRow {
+                onClicked: launcher.runAndClose(modelData)
             }
         }
     }

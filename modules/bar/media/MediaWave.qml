@@ -28,10 +28,10 @@ Item {
                 radius: width / 2
                 anchors.verticalCenter: parent.verticalCenter
                 color: root.color
-                Behavior on color { ColorAnimation { duration: 400 } }
+                Behavior on color { ColorAnimation { duration: Theme.colorMs } }
 
                 height: root.minHeight + (root.height - root.minHeight) * (Cava.levels[index] ?? 0)
-                Behavior on height { NumberAnimation { duration: 80; easing.type: Easing.OutQuad } }
+                Behavior on height { NumberAnimation { duration: Theme.fastMs; easing.type: Easing.OutQuad } }
             }
 
         }

@@ -11,7 +11,7 @@ ClippingRectangle {
     implicitWidth: Theme.mediaSize
     implicitHeight: Theme.mediaSize
     radius: Theme.mediaRadius
-    color: Theme.snowGhost
+    color: Theme.surface
 
     Text {
         anchors.centerIn: parent

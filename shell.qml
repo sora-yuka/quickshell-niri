@@ -1,29 +1,32 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.modules.bar
+import qs.modules.clipboard
 import qs.modules.launcher
+import qs.modules.lock
+import qs.modules.settings
+import qs.services
 
 ShellRoot {
-    id: root
-
-    property bool open
-
-    IpcHandler {
-        target: "launcher"
-        function toggle(): void { root.open = !root.open }
-    }
-
-    LazyLoader {
-        active: root.open
-
-        Launcher {
-            onCloseRequested: root.open = false
-        }
-    }
-
     Variants {
         model: Quickshell.screens
         Bar {}
+    }
+
+    Lock {}
+
+    LazyLoader {
+        active: Panels.launcherOpen
+        Launcher {}
+    }
+
+    LazyLoader {
+        active: Panels.clipboardOpen
+        ClipboardPanel {}
+    }
+
+    LazyLoader {
+        active: Panels.settingsOpen
+        Settings {}
     }
 }

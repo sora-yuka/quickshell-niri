@@ -7,6 +7,9 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // Name of the focused output
+    property string focusedOutput: ""
+
     // Workspaces (of the focused output)
     property var workspaces: []
     property int activeIdx: -1
@@ -69,6 +72,7 @@ Singleton {
                     const idx = act ? act.idx : -1
 
                     const moved = root.wsReady && idx > 0 && idx !== root.activeIdx
+                    root.focusedOutput = output
                     root.workspaces = mine
                     root.activeIdx = idx
                     root.wsReady = true

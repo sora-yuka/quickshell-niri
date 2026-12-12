@@ -55,7 +55,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.mediaCardRadius
-        color: Theme.snowGhost
+        color: Theme.surface
     }
 
     ClippingRectangle {
@@ -64,7 +64,7 @@ Item {
         radius: Theme.mediaCardRadius
 
         opacity: bgArt.status === Image.Ready ? 1 : 0
-        Behavior on opacity {  NumberAnimation { duration: 300 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.resizeMs } }
 
         Image {
             id: bgArt
@@ -89,7 +89,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#99121212"
+            color: Theme.scrim
         }
     }
 
@@ -111,7 +111,7 @@ Item {
                 implicitWidth: Theme.mediaCardArt
                 implicitHeight: Theme.mediaCardArt
                 radius: 10
-                color: Theme.snowGhost
+                color: Theme.surface
 
                 Text {
                     anchors.centerIn: parent
@@ -140,7 +140,7 @@ Item {
                     text: root.player?.trackTitle ?? ""
                     elide: Text.ElideRight
                     color: Theme.text
-                    font { family: Theme.font; pixelSize: 16; weight: 700 }
+                    font { family: Theme.font; pixelSize: Theme.titleFontSize; weight: 700 }
                 }
 
                 Text {
@@ -176,7 +176,7 @@ Item {
                     radius: parent.radius
                     width: parent.width * root.fraction
                     color: root.accent
-                    Behavior on color { ColorAnimation { duration: 400 } }
+                    Behavior on color { ColorAnimation { duration: Theme.colorMs } }
                 }
             }
 
@@ -204,7 +204,7 @@ Item {
             Text {
                 text: root.format(root.shownPosition)
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 12; weight: 500 }
+                font { family: Theme.font; pixelSize: Theme.smallFontSize; weight: 500 }
             }
 
             Item { Layout.fillWidth: true }
@@ -212,7 +212,7 @@ Item {
             Text {
                 text: "-" + root.format(root.trackLength - root.shownPosition)
                 color: Theme.textDim
-                font { family: Theme.font; pixelSize: 12; weight: 500 }
+                font { family: Theme.font; pixelSize: Theme.smallFontSize; weight: 500 }
             }
         }
 

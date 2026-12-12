@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.components
 import qs.config
 import qs.modules.settings.controls
 
@@ -35,12 +36,30 @@ Page {
             title: "Profile"
             glyph: ""
 
-            TextRow {
+            SettingRow {
                 label: "Avatar"
-                description: "Shown on the lock screen. Defaults to ~/.face."
-                placeholder: "~/.face"
-                value: Config.appearance.avatar
-                onEdited: v => Config.appearance.avatar = v
+                description: "Image path, shown on the lock screen. Defaults to ~/.face."
+
+                Row {
+                    spacing: 8
+
+                    Avatar {
+                        size: Theme.controlHeight
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    TextField {
+                        id: avatarField
+                        placeholder: "~/.face"
+                        value: Config.appearance.avatar
+                        onEdited: v => Config.appearance.avatar = v
+                    }
+
+                    Button {
+                        text: "Save"
+                        onClicked: avatarField.commit()
+                    }
+                }
             }
         }
     ]

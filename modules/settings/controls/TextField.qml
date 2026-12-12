@@ -10,6 +10,11 @@ Rectangle {
     property string placeholder: ""
     signal edited(string value)
 
+    // Commit the current text without waiting for Enter or focus loss
+    function commit() {
+        if (input.text !== value) edited(input.text)
+    }
+
     implicitWidth: 200
     implicitHeight: Theme.controlHeight
     radius: Theme.controlRadius
@@ -29,7 +34,7 @@ Rectangle {
         selectByMouse: true
         font { family: Theme.font; pixelSize: Theme.fontSize; }
 
-        onEditingFinished: if (text !== root.value) root.edited(text)
+        onEditingFinished: root.commit()
         // Discard the uncommitted edit; the key then propagates and closes the window
         Keys.onEscapePressed: event => {
             text = root.value
